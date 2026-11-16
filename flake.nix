@@ -23,9 +23,9 @@
         # platforms have, instead of three separate binaries.
         windows = true;
         programs = [{ name = "less"; } { name = "lessecho"; } { name = "lesskey"; }];
-        # less bakes SYSDIR into the binary and looks for `<sysdir>/.sysless`
-        # (the system-wide lesskey) at startup. Autotools resolves SYSDIR to the
-        # base derivation's $out/bin, so the shipped binary carried
+        # less bakes BINDIR into the binary and looks for `<bindir>/.sysless`
+        # (the legacy system-wide lesskey) at startup. Autotools resolves BINDIR
+        # to the base derivation's $out/bin, so the shipped binary carried
         # `/nix/store/<base>/bin/.sysless` — a path that exists on no user's
         # machine. Harmless at runtime (the lookup just fails, silently, as it
         # does on any host without one) but it is a store path inside a binary
@@ -49,7 +49,8 @@
           # INSTRUMENTED binary to ship, so it runs after install instead: $out
           # already holds the plain one and the rebuild only dirties a tree
           # about to be discarded. What is exercised is therefore the same
-          # source, not the same binary — upstream leaves no other way.
+          # source, not the same binary — upstream leaves no other way. The
+          # suite stands in for nixpkgs' versionCheckHook, which this list drops.
           doInstallCheck =
             base.stdenv.buildPlatform.canExecute base.stdenv.hostPlatform;
           installCheckTarget = "check";
@@ -90,9 +91,9 @@
             "REGEX_PACKAGE=none"
             "XLDLIBS=-lpcre2-8"
           ];
-          # Makefile.wng hard-codes nothing about the compiler, so hand it the
-          # stdenv's own — spelled through makeFlagsArray because a `$CC` inside
-          # the makeFlags list is not expanded. On the engine that is the clang
+          # Makefile.wng defaults to `CC = gcc`, so hand it the stdenv's own —
+          # spelled through makeFlagsArray because a `$CC` inside the makeFlags
+          # list is not expanded. On the engine that is the clang
           # that emits bitcode; naming a gcc here would quietly build the .exe
           # off the engine and leave the fold with nothing to fold.
           preBuild = (old.preBuild or "") + ''
