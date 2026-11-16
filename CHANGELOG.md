@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Search on Windows uses PCRE2 syntax, as on Linux and macOS (it used a
+  simpler built-in regex).
+
 ## [692-2] - 2026-09-26
 
 ### Added

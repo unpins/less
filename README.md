@@ -9,7 +9,7 @@
 
 Part of the [unpins](https://unpins.org) catalog; install it with [`unpin`](https://github.com/unpins/unpin): `unpin install less`.
 
-Ships `less` plus its companion programs `lesskey` and `lessecho`. The Windows build uses upstream's `Makefile.wng` (Win32 console API, no ncurses).
+Ships `less` plus its companion programs `lesskey` and `lessecho`.
 
 ## Usage
 
@@ -35,8 +35,8 @@ unpin install less
 
 - **Windows** uses upstream's `Makefile.wng`, which targets the Win32 console API directly instead of ncurses; Linux and macOS use static builds.
 - **Terminfo.** On Linux/macOS less links ncurses (libtinfo) for screen control. A minimal fallback terminfo is embedded, so the pager still drives common terminals when no terminfo database is present on the host.
-- **Regex.** Built with PCRE2 (`less --version` reports `PCRE2 regular expressions`), so pattern search uses PCRE2 syntax.
-- **Tests.** less's `lesstest` suite lives in a separate upstream repository, not the release tarball, so there is no `make check` to run; `less --version` is the smoke floor.
+- **Regex.** Built with PCRE2 on every platform (`less --version` reports `PCRE2 regular expressions`), so pattern search uses PCRE2 syntax.
+- **Tests:** less's own test suite (`make check`) runs on native builds and is skipped on cross targets the build host can't execute.
 
 ## Build locally
 
