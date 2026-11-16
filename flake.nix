@@ -65,8 +65,9 @@
       # Switching to Makefile.wng bypasses configure entirely and produces a much
       # smaller binary (no ncurses pulled into the static link).
       #
-      # REGEX_PACKAGE=regcomp-local uses less's bundled Henry Spencer regex (regexp.c),
-      # avoiding the mingw libregex dep that's only shipped in MSYS2 environments.
+      # Makefile.wng offers no PCRE2 choice; REGEX_PACKAGE=none plus
+      # patches/mingw-pcre2.patch (USE_PCRE2 -> HAVE_PCRE2) and the static pcre2
+      # give the .exe the PCRE2 search the other platforms get from configure.
       #
       # Cross from Linux: we have posix grep/sed in PATH, so WINGEN=1 is not needed
       # (the C-based buildgen path is only required when building ON Windows without
@@ -75,7 +76,8 @@
         let cross = unpins-lib.lib.mingwStaticCross pkgs; in
         cross.less.overrideAttrs (old: {
           dontConfigure = true;
-          buildInputs = [ ];
+          buildInputs = [ cross.pcre2 ];
+          patches = (old.patches or [ ]) ++ [ ./patches/mingw-pcre2.patch ];
           # nixpkgs less declares `outputs = [ "out" "man" ]`, but Makefile.wng installs
           # neither nroff man pages nor a `share/` tree, so drop the man output.
           outputs = [ "out" ];
@@ -85,7 +87,8 @@
           makeFlags = [
             "-f" "Makefile.wng"
             "SHELL=sh"
-            "REGEX_PACKAGE=regcomp-local"
+            "REGEX_PACKAGE=none"
+            "XLDLIBS=-lpcre2-8"
           ];
           # Makefile.wng hard-codes nothing about the compiler, so hand it the
           # stdenv's own — spelled through makeFlagsArray because a `$CC` inside
@@ -93,7 +96,7 @@
           # that emits bitcode; naming a gcc here would quietly build the .exe
           # off the engine and leave the fold with nothing to fold.
           preBuild = (old.preBuild or "") + ''
-            makeFlagsArray+=("CC=$CC")
+            makeFlagsArray+=("CC=$CC" "XCFLAGS=-DUSE_PCRE2 -DPCRE2_STATIC")
           '';
           installPhase = ''
             runHook preInstall

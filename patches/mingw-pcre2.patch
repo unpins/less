@@ -1,0 +1,20 @@
+Let Makefile.wng select PCRE2, as configure does on the other platforms.
+
+defines.wn picks the mingw regex from USE_* macros, and PCRE2 is not one of
+them, so the Windows build could only use less's bundled Henry Spencer regex.
+Add USE_PCRE2 -> HAVE_PCRE2; the build passes it (with REGEX_PACKAGE=none and
+-lpcre2-8) through Makefile.wng's XCFLAGS/XLDLIBS.
+
+--- a/defines.wn
++++ b/defines.wn
+@@ -236,7 +236,9 @@
+ /* #undef HAVE_RE_COMP */
+ /* #undef HAVE_REGCMP */
+ #ifdef MINGW
+-    #ifdef USE_POSIX_REGCOMP
++    #ifdef USE_PCRE2
++        #define HAVE_PCRE2 1
++    #elif defined(USE_POSIX_REGCOMP)
+         #define HAVE_POSIX_REGCOMP 1
+     #else
+         #ifdef USE_GNU_REGEX
